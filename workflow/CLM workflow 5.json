@@ -1,5 +1,5 @@
 {
-  "name": "workflow 5",
+  "name": "CLM workflow 5",
   "nodes": [
     {
       "parameters": {
@@ -11,13 +11,13 @@
           ]
         }
       },
-      "id": "de9c378b-ac2d-4fce-b520-ecb746bc95fe",
+      "id": "b905af05-7cf2-4e3e-a62e-1de715879150",
       "name": "Kiểm tra hàng ngày 8h sáng",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        -32,
-        64
+        1184,
+        224
       ]
     },
     {
@@ -25,13 +25,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const today = new Date();\nconst endDate = new Date($input.item.json.ngayKetThuc);\nconst diffTime = endDate - today;\nconst daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));\n\nreturn {\n  ...$input.item.json,\n  soNgayConLai: daysRemaining,\n  trangThaiHopDong: daysRemaining <= 0 ? \"Hết hạn\" : daysRemaining <= 30 ? \"Sắp hết hạn\" : \"Còn hiệu lực\"\n};"
       },
-      "id": "26b3e192-2f96-4e64-9234-3d381c813915",
+      "id": "069c2837-4885-4219-b8ba-1c8bbf6934e8",
       "name": "Tính số ngày còn lại",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        416,
-        64
+        1632,
+        224
       ]
     },
     {
@@ -57,13 +57,13 @@
         },
         "options": {}
       },
-      "id": "97f8e2c6-0f18-4d7f-9559-fce2a3c34ba3",
+      "id": "d8ad9015-6948-40f0-813c-054edc855be3",
       "name": "Kiểm tra còn 30 ngày",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        640,
-        64
+        1856,
+        224
       ]
     },
     {
@@ -73,15 +73,21 @@
         "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">\n  <h2 style=\"color: #ff9800;\">⏰ Thông báo hợp đồng sắp hết hạn</h2>\n  <p>Kính gửi <strong>{{ $json.tenKhach }}</strong>,</p>\n  <p>Hợp đồng thuê phòng <strong>{{ $json.maPhong }}</strong> của bạn sắp hết hạn vào ngày <strong style=\"color: #ff9800;\">{{ $json.ngayKetThuc }}</strong> (còn {{ $json.soNgayConLai }} ngày).</p>\n  <div style=\"background: #fff3e0; padding: 20px; border-radius: 8px; margin: 20px 0;\">\n    <p style=\"font-size: 16px; margin-bottom: 15px;\"><strong>Bạn muốn:</strong></p>\n    <div style=\"margin: 10px 0;\">\n      <a href=\"https://botaylun2.app.n8n.cloud/webhook/contract-response?action=renew&contractId={{ $json.id }}\" style=\"display: inline-block; background: #4caf50; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; margin-right: 10px;\">✅ Gia hạn hợp đồng</a>\n    </div>\n    <div style=\"margin: 10px 0;\">\n      <a href=\"https://botaylun2.app.n8n.cloud/webhook/contract-response?action=return&contractId={{ $json.id }}\" style=\"display: inline-block; background: #f44336; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px;\">❌ Trả phòng</a>\n    </div>\n  </div>\n  <p style=\"font-size: 14px; color: #666;\">Vui lòng phản hồi trước ngày <strong>{{ $json.ngayKetThuc }}</strong> để chúng tôi sắp xếp phù hợp.</p>\n  <hr style=\"border: none; border-top: 1px solid #eee; margin: 20px 0;\">\n  <p style=\"font-size: 12px; color: #666;\">Trân trọng,<br>Ban quản lý</p>\n</div>",
         "options": {}
       },
-      "id": "93f7d0ab-2b46-4ba4-adcc-1e77c59eb5fe",
+      "id": "9d2071ba-dc8f-45bc-96c5-0465d4581b59",
       "name": "Email hỏi ý kiến gia hạn",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        864,
-        64
+        2096,
+        224
       ],
-      "webhookId": "f476f1a4-dc74-4064-8049-368d6a4cb009"
+      "webhookId": "f476f1a4-dc74-4064-8049-368d6a4cb009",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PDjIrqCaJnff5pye",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -89,14 +95,20 @@
         "query": "SELECT id, ma_phong as \"maPhong\", ten_khach as \"tenKhach\", email, ngay_bat_dau as \"ngayBatDau\", ngay_ket_thuc as \"ngayKetThuc\" FROM hop_dong WHERE ngay_ket_thuc >= CURRENT_DATE AND ngay_ket_thuc <= CURRENT_DATE + INTERVAL '30 days' ORDER BY ngay_ket_thuc ASC",
         "options": {}
       },
-      "id": "ea71c767-34fd-4a50-a0aa-37fff0aca38a",
+      "id": "ae26d6ba-563b-4d24-bb32-cb6991386525",
       "name": "Lấy danh sách hợp đồng từ DB",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        192,
-        64
-      ]
+        1408,
+        224
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "gdPIEZ4d9jgGIKji",
+          "name": "Postgres account"
+        }
+      }
     },
     {
       "parameters": {
@@ -105,13 +117,13 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "82f8883b-46b0-4a41-ad92-e0839845b474",
+      "id": "eb2c5d6b-a443-4bc2-9b91-f97652e12279",
       "name": "Nhận phản hồi từ React",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -32,
-        288
+        1184,
+        448
       ],
       "webhookId": "2ba20120-0653-4158-a5b1-e86fdb6acc83"
     },
@@ -133,13 +145,13 @@
         "jsonBody": "={\n  \"contractId\": \"={{ $json.query.contractId }}\",\n  \"action\": \"={{ $json.query.action }}\",\n  \"timestamp\": \"={{ $now.toISO() }}\"\n}",
         "options": {}
       },
-      "id": "bfa42648-1bb9-49a6-95eb-85f1b978ad5d",
+      "id": "1b1db01c-1293-49b4-98d9-7dc5e7dc5b59",
       "name": "Cập nhật quyết định qua FastAPI",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        192,
-        288
+        1408,
+        448
       ]
     },
     {
@@ -148,13 +160,13 @@
         "responseBody": "={\n  \"success\": true,\n  \"message\": \"Cảm ơn bạn đã phản hồi. Chúng tôi sẽ xử lý yêu cầu của bạn.\",\n  \"contractId\": \"={{ $json.query.contractId }}\",\n  \"action\": \"={{ $json.query.action }}\"\n}",
         "options": {}
       },
-      "id": "8e2dd16c-ebb8-4e55-8a4a-531027d3afe0",
-      "name": "Trả response cho React",
+      "id": "f0f5bfcc-8ac9-4b90-ad52-c6037dbba479",
+      "name": "Trả response cho React1",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        416,
-        288
+        1632,
+        448
       ]
     }
   ],
@@ -219,7 +231,7 @@
       "main": [
         [
           {
-            "node": "Trả response cho React",
+            "node": "Trả response cho React1",
             "type": "main",
             "index": 0
           }
@@ -227,16 +239,17 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": false
   },
-  "versionId": "b2e96f84-1c44-433f-81ae-395da6fd3a02",
+  "versionId": "faffa083-dfe4-4685-a822-e79dab80e5d0",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "d4d3941fa03660f2191a0040587b34a07a92851b9f178814059d6089332023eb"
+    "instanceId": "dfa6f32f7e29f69da13f212b0e5069899ff013939265af23f1b4897a0412c5a4"
   },
-  "id": "157UOlMuZyCMofFB",
+  "id": "paUnb4JgivqBhPo-LVEdp",
   "tags": []
 }

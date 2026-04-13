@@ -1,5 +1,5 @@
 {
-  "name": "workflow6",
+  "name": "CLM workflow 6",
   "nodes": [
     {
       "parameters": {
@@ -51,13 +51,13 @@
         },
         "options": {}
       },
-      "id": "4714fa67-86c8-43b1-98fe-51313b7d5f51",
+      "id": "99334387-d0b0-4cc8-be22-ad7ddecd793c",
       "name": "Chuẩn bị dữ liệu sự cố",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -1968,
-        592
+        -720,
+        192
       ]
     },
     {
@@ -84,30 +84,36 @@
         },
         "options": {}
       },
-      "id": "13b78c97-b66d-4812-9792-ef3c23982075",
+      "id": "551dfa65-09fd-411b-825a-321b2e1a2c87",
       "name": "Kiểm tra mức độ khẩn cấp",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -1568,
-        592
+        -320,
+        192
       ]
     },
     {
       "parameters": {
-        "chatId": "-1003790123986",
+        "chatId": "6126814953",
         "text": "=🚨 SỰ CỐ KHẨN CẤP!\n\nPhòng: {{ $json.maPhong }}\nKhách: {{ $json.tenKhach }}\nEmail khách hàng: {{ $json.email }}\nLoại sự cố: {{ $json.loaiSuCo }}\nMô tả: {{ $json.moTa }}\nThời gian: {{ $json.ngayBaoCao }}\n\n\nVui lòng xử lý ngay!",
         "additionalFields": {}
       },
-      "id": "1fcb7bcd-1094-43d4-92c6-aca6ee3e91d5",
+      "id": "fc2ee4ee-39c7-45d0-9a5a-18c5bf447234",
       "name": "Thông báo Telegram khẩn cấp",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        -1040,
-        400
+        208,
+        0
       ],
-      "webhookId": "450a4620-13c5-45f2-a5ff-ab6b86dbedba"
+      "webhookId": "450a4620-13c5-45f2-a5ff-ab6b86dbedba",
+      "credentials": {
+        "telegramApi": {
+          "id": "rW3TljNKkhtPAJQS",
+          "name": "Telegram account"
+        }
+      }
     },
     {
       "parameters": {
@@ -116,15 +122,21 @@
         "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">\n  <h2 style=\"color: #d32f2f;\">🚨 Sự cố khẩn cấp đã được ghi nhận</h2>\n  <p>Kính gửi <strong>{{ $json.tenKhach }}</strong>,</p>\n  <p>Chúng tôi đã nhận được báo cáo sự cố <strong>KHẨN CẤP</strong> từ phòng <strong>{{ $json.maPhong }}</strong>.</p>\n  <div style=\"background: #ffebee; padding: 15px; border-left: 4px solid #d32f2f; margin: 20px 0;\">\n    <p><strong>Loại sự cố:</strong> {{ $json.loaiSuCo }}</p>\n    <p><strong>Mô tả:</strong> {{ $json.moTa }}</p>\n  </div>\n  <p style=\"color: #d32f2f; font-weight: bold;\">⚡ Thợ sửa chữa sẽ đến trong vòng 2-4 giờ tới.</p>\n  <p>Xin cảm ơn sự thông báo kịp thời của bạn!</p>\n  <hr style=\"border: none; border-top: 1px solid #eee; margin: 20px 0;\">\n  <p style=\"font-size: 12px; color: #666;\">Trân trọng,<br>Ban quản lý</p>\n</div>",
         "options": {}
       },
-      "id": "ba868106-c3d5-42c3-8d4d-6d98acf1e251",
+      "id": "7d3820d1-b9db-45e5-bfe9-a71a7021cb48",
       "name": "Email phản hồi khách hàng",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        -1248,
-        400
+        0,
+        0
       ],
-      "webhookId": "ce3cfbba-a3a5-4c7b-b6a6-00d60fcc7057"
+      "webhookId": "ce3cfbba-a3a5-4c7b-b6a6-00d60fcc7057",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PDjIrqCaJnff5pye",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -133,15 +145,21 @@
         "message": "=<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;\">\n  <h2 style=\"color: #1976d2;\">✅ Đã ghi nhận sự cố</h2>\n  <p>Kính gửi <strong>{{ $json.tenKhach }}</strong>,</p>\n  <p>Chúng tôi đã nhận được báo cáo sự cố từ phòng <strong>{{ $json.maPhong }}</strong>.</p>\n  <div style=\"background: #e3f2fd; padding: 15px; border-left: 4px solid #1976d2; margin: 20px 0;\">\n    <p><strong>Loại sự cố:</strong> {{ $json.loaiSuCo }}</p>\n    <p><strong>Mô tả:</strong> {{ $json.moTa }}</p>\n  </div>\n  <p>🔧 Thợ sửa chữa sẽ liên hệ và đến trong vòng <strong>24 giờ tới</strong>.</p>\n  <p>Cảm ơn bạn đã thông báo!</p>\n  <hr style=\"border: none; border-top: 1px solid #eee; margin: 20px 0;\">\n  <p style=\"font-size: 12px; color: #666;\">Trân trọng,<br>Ban quản lý</p>\n</div>",
         "options": {}
       },
-      "id": "186b82cd-17ad-44ab-b599-18a27da8d29d",
+      "id": "3429aa82-850f-484a-894d-7438a818e618",
       "name": "Email phản hồi bình thường",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        -1248,
-        768
+        0,
+        368
       ],
-      "webhookId": "1f04fb70-2d7f-424f-aef3-7e034886ee7b"
+      "webhookId": "1f04fb70-2d7f-424f-aef3-7e034886ee7b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PDjIrqCaJnff5pye",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -150,13 +168,13 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "b9060506-8696-443f-83b2-61e6ce661559",
+      "id": "5891efbd-4a3e-49eb-8e01-ffcbfadda6bc",
       "name": "Nhận báo cáo từ React",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
-        -2160,
-        592
+        -912,
+        192
       ],
       "webhookId": "d7351124-7734-4f74-82e2-eb8c421cfaea"
     },
@@ -175,24 +193,128 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "tenKhach": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.tenKhach }}",
-            "email": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.email }}",
-            "maPhong": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.maPhong }}",
-            "loaiSuCo": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.loaiSuCo }}",
-            "mucDoKhanCap": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.mucDoKhanCap }}",
-            "moTa": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.moTa }}",
-            "ngayBaoCao": "={{ $('Chuẩn bị dữ liệu sự cố').item.json.ngayBaoCao }}"
-          }
+            "room_id": "={{ $json.room_id }}",
+            "tenant_id": "={{ $json.tenant_id }}",
+            "muc_do_khan_cap": "={{ $json.mucDoKhanCap }}",
+            "ngay_bao_cao": "={{ $json.ngayBaoCao }}",
+            "loai_su_co": "={{ $json.loaiSuCo }}",
+            "mo_ta": "={{ $json.moTa }}",
+            "trang_thai": "Đã tiếp nhận"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "room_id",
+              "displayName": "room_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "tenant_id",
+              "displayName": "tenant_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "loai_su_co",
+              "displayName": "loai_su_co",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "muc_do_khan_cap",
+              "displayName": "muc_do_khan_cap",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "mo_ta",
+              "displayName": "mo_ta",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "ngay_bao_cao",
+              "displayName": "ngay_bao_cao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "trang_thai",
+              "displayName": "trang_thai",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
-      "id": "3ac46405-2fe7-4266-9e58-521076183065",
+      "id": "c779824a-8b8e-473a-8a94-bead26b3efb4",
       "name": "Lưu vào PostgreSQL",
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
       "position": [
-        -1776,
-        592
+        -528,
+        192
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "gdPIEZ4d9jgGIKji",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "4c09eb8a-dfe1-4e72-8943-904eacb4e508",
+      "name": "Gộp kết quả email",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        416,
+        208
       ]
     },
     {
@@ -201,24 +323,13 @@
         "responseBody": "={\n  \"success\": true,\n  \"message\": \"Đã ghi nhận sự cố thành công\",\n  \"incidentId\": \"={{ $('Lưu vào PostgreSQL').item.json.id }}\"\n}",
         "options": {}
       },
-      "id": "d9239d14-2fd2-4cf6-a679-a8029ba8e6a1",
+      "id": "85e5fb1f-e45b-444e-978b-b96d40569d78",
       "name": "Trả response về React",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        -496,
-        608
-      ]
-    },
-    {
-      "parameters": {},
-      "id": "3bd1838e-6c97-41fa-991f-887f50ebb819",
-      "name": "Gộp kết quả email",
-      "type": "n8n-nodes-base.merge",
-      "typeVersion": 3.2,
-      "position": [
-        -832,
-        608
+        752,
+        208
       ]
     }
   ],
@@ -247,6 +358,17 @@
         [
           {
             "node": "Email phản hồi bình thường",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Thông báo Telegram khẩn cấp": {
+      "main": [
+        [
+          {
+            "node": "Gộp kết quả email",
             "type": "main",
             "index": 0
           }
@@ -297,17 +419,6 @@
         ]
       ]
     },
-    "Thông báo Telegram khẩn cấp": {
-      "main": [
-        [
-          {
-            "node": "Gộp kết quả email",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Gộp kết quả email": {
       "main": [
         [
@@ -320,16 +431,17 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": false
   },
-  "versionId": "8ac9883b-938c-45bc-a230-5bea84752819",
+  "versionId": "c58abacf-f4f6-45c7-ab7c-94c5c6f78852",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "d4d3941fa03660f2191a0040587b34a07a92851b9f178814059d6089332023eb"
+    "instanceId": "dfa6f32f7e29f69da13f212b0e5069899ff013939265af23f1b4897a0412c5a4"
   },
-  "id": "WXCQ8vbCTsdNHGj9",
+  "id": "bqoPSDzDBLokBdvewlp_d",
   "tags": []
 }

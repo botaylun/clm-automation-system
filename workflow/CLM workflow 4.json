@@ -1,5 +1,5 @@
 {
-  "name": "workflow 4",
+  "name": "CLM workflow 4",
   "nodes": [
     {
       "parameters": {
@@ -8,15 +8,21 @@
         "message": "=Kính gửi {{ $(\"Chuẩn bị dữ liệu\").item.json.tenKhach }},\n\nCảm ơn bạn đã thanh toán tiền thuê phòng {{ $(\"Chuẩn bị dữ liệu\").item.json.maPhong }} cho tháng {{ $(\"Chuẩn bị dữ liệu\").item.json.thangThanhToan }}.\n\nSố tiền: {{ $(\"Chuẩn bị dữ liệu\").item.json.soTien }} VNĐ\nTrạng thái: Đã thanh toán\n\nĐây là biên lai điện tử xác nhận giao dịch của bạn.\n\nTrân trọng,\nBan quản lý",
         "options": {}
       },
-      "id": "cb584f28-01c2-4047-ab35-f96d325037e9",
+      "id": "474764d8-38c2-4a5b-905d-d3d96614e3cc",
       "name": "Gửi Email biên lai",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1120,
-        0
+        432,
+        -144
       ],
-      "webhookId": "bb157193-2da8-4dff-bbf9-13e808b8c758"
+      "webhookId": "bb157193-2da8-4dff-bbf9-13e808b8c758",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PDjIrqCaJnff5pye",
+          "name": "Gmail account"
+        }
+      }
     },
     {
       "parameters": {
@@ -74,13 +80,13 @@
         },
         "options": {}
       },
-      "id": "fe681564-5c2d-4e2c-b97f-e8989c15acec",
+      "id": "a2516b62-ef3a-47ea-86dd-f743cb752ae7",
       "name": "Chuẩn bị dữ liệu",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        672,
-        0
+        -16,
+        -144
       ]
     },
     {
@@ -88,13 +94,13 @@
         "mode": "runOnceForEachItem",
         "jsCode": "const data = $input.item.json.body || $input.item.json;\nconst files = data.anhChuyenKhoan || [];\nconst fileUrls = Array.isArray(files) ? files.map(f => f.url || f).filter(url => url).join(', ') : files;\n\nreturn {\n  ...data,\n  anhBillUrl: fileUrls\n};"
       },
-      "id": "1c1071b1-7ec5-4151-ba84-df9582836617",
+      "id": "60c4f2d0-bd57-4379-94ad-573430929240",
       "name": "Xử lý ảnh bill",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        448,
-        0
+        -240,
+        -144
       ]
     },
     {
@@ -104,13 +110,13 @@
         "responseMode": "responseNode",
         "options": {}
       },
-      "id": "c0710e10-6a41-4460-8987-f246b18d0d76",
+      "id": "be38397d-c6c1-4640-88ae-83fe5c7cb104",
       "name": "Webhook nhận dữ liệu từ React",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [
-        224,
-        0
+        -464,
+        -144
       ],
       "webhookId": "2e280bff-9363-4f58-b687-c0fb536ca58d"
     },
@@ -166,13 +172,13 @@
         },
         "options": {}
       },
-      "id": "d809f62f-7e3e-414b-aaf5-42657ecf69de",
+      "id": "fe714cab-c6a6-46e5-aa97-4c725e408aeb",
       "name": "Lưu vào PostgreSQL qua FastAPI",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        896,
-        0
+        208,
+        -144
       ]
     },
     {
@@ -181,18 +187,29 @@
         "responseBody": "={\n  \"success\": true,\n  \"message\": \"Xác nhận thanh toán thành công. Email biên lai đã được gửi.\",\n  \"data\": {\n    \"maPhong\": \"={{ $('Chuẩn bị dữ liệu').item.json.maPhong }}\",\n    \"thangThanhToan\": \"={{ $('Chuẩn bị dữ liệu').item.json.thangThanhToan }}\",\n    \"soTien\": \"={{ $('Chuẩn bị dữ liệu').item.json.soTien }}\"\n  }\n}",
         "options": {}
       },
-      "id": "12a7d804-e90e-4874-be78-ab1c53018dcc",
+      "id": "0300eef0-7dba-4907-908e-6801e740c77d",
       "name": "Trả response cho React",
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1344,
-        0
+        656,
+        -144
       ]
     }
   ],
   "pinData": {},
   "connections": {
+    "Gửi Email biên lai": {
+      "main": [
+        [
+          {
+            "node": "Trả response cho React",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Chuẩn bị dữ liệu": {
       "main": [
         [
@@ -236,28 +253,19 @@
           }
         ]
       ]
-    },
-    "Gửi Email biên lai": {
-      "main": [
-        [
-          {
-            "node": "Trả response cho React",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate"
+    "binaryMode": "separate",
+    "availableInMCP": false
   },
-  "versionId": "9d01148a-5b27-4996-ab81-1034c9c6eaab",
+  "versionId": "c575fa55-6280-49f8-9af7-42de217e1e00",
   "meta": {
-    "instanceId": "d4d3941fa03660f2191a0040587b34a07a92851b9f178814059d6089332023eb"
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfa6f32f7e29f69da13f212b0e5069899ff013939265af23f1b4897a0412c5a4"
   },
-  "id": "YKLMIeqtTzHqXBF1",
+  "id": "zetZP7N3YBwjh09fWbZfF",
   "tags": []
 }

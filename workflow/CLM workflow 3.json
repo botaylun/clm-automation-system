@@ -1,0 +1,265 @@
+{
+  "name": "CLM workflow 3",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chot-dien-nuoc",
+        "options": {}
+      },
+      "name": "Webhook (Chốt số)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        208,
+        256
+      ],
+      "id": "f0502b91-1b73-461a-a1e6-4266b82c9d1b",
+      "webhookId": "83ea09ca-2ca6-4d86-a9f2-9b11ce8a98ff"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const data = $input.item.json.body;\n\n// Sinh mã VietQR động để nhúng vào Email\nconst bankCode = 'MB';\nconst accNumber = '090512404';\nconst accName = 'NGUYEN VAN HUY';\nconst amount = data.tongTien;\nconst content = `ThanhToan_${data.phong}`;\n\ndata.qrCodeUrl = `https://img.vietqr.io/image/${bankCode}-${accNumber}-compact2.png?amount=${amount}&addInfo=${content}&accountName=${accName}`;\n\n// Format tiền in vào PDF\ndata.tongTienDep = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);\n\nreturn data;"
+      },
+      "name": "Tạo Mã QR & Format",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        432,
+        256
+      ],
+      "id": "62a19fc0-e30b-442f-9f73-bcd079b1a178"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "ID_TEMPLATE_GIAY_BAO_TIEN",
+          "mode": "id"
+        },
+        "name": "=Hóa Đơn Tháng - Phòng {{ $json.phong }}",
+        "options": {}
+      },
+      "name": "Copy Template Hóa Đơn",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        656,
+        256
+      ],
+      "id": "1d29a068-2892-4bbc-86da-d41bb2bb8d5d",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "zaQ6c9UsQoFuBZlm",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "{{ChiSoDien}}",
+              "replaceText": "={{ $('Tạo Mã QR & Format').item.json.soDien }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{TongTien}}",
+              "replaceText": "={{ $('Tạo Mã QR & Format').item.json.tongTienDep }}"
+            }
+          ]
+        }
+      },
+      "name": "Điền Số Liệu",
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        880,
+        256
+      ],
+      "id": "6cf2446c-8321-4ac8-899a-64672f1d2d31",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "8OAQ4nKo6Dv3Div6",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Copy Template Hóa Đơn').item.json.id }}/export",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "mimeType",
+              "value": "application/pdf"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "name": "Tạo PDF Hóa Đơn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [
+        1088,
+        256
+      ],
+      "id": "3c7ee9b7-ef32-461c-9ebb-db8cfa94c0f8",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "Once07HNrKpGiyy7",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Webhook (Chốt số)').item.json.body.email }}",
+        "subject": "=Hóa đơn tiền nhà tháng này - Phòng {{ $('Webhook (Chốt số)').item.json.body.phong }}",
+        "message": "=<p>Đính kèm là chi tiết hóa đơn tháng này.</p><p>Bạn vui lòng quét mã QR dưới đây để thanh toán số tiền: <b>{{ $('Tạo Mã QR & Format').item.json.tongTienDep }}</b></p><br><img src=\"{{ $('Tạo Mã QR & Format').item.json.qrCodeUrl }}\" width=\"300\">",
+        "options": {
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          }
+        }
+      },
+      "name": "Gửi Hóa Đơn + QR",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1312,
+        256
+      ],
+      "id": "55da5ca2-7481-4a58-a2e1-4ece9b920737",
+      "webhookId": "f6ab620d-943b-47d0-a728-82cae93d0c69",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "PDjIrqCaJnff5pye",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6126814953",
+        "text": "=💸 Đã gửi hóa đơn tháng cho phòng {{ $('Webhook (Chốt số)').item.json.body.phong }}. Tổng thu: {{ $('Tạo Mã QR & Format').item.json.tongTienDep }}.",
+        "additionalFields": {}
+      },
+      "name": "Báo cáo Telegram1",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.1,
+      "position": [
+        1536,
+        256
+      ],
+      "id": "cd8d1b9f-1fc8-446b-8ad5-62c16c2e3420",
+      "webhookId": "56283935-c218-430a-a20b-58cd040a3192",
+      "credentials": {
+        "telegramApi": {
+          "id": "rW3TljNKkhtPAJQS",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook (Chốt số)": {
+      "main": [
+        [
+          {
+            "node": "Tạo Mã QR & Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tạo Mã QR & Format": {
+      "main": [
+        [
+          {
+            "node": "Copy Template Hóa Đơn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy Template Hóa Đơn": {
+      "main": [
+        [
+          {
+            "node": "Điền Số Liệu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Điền Số Liệu": {
+      "main": [
+        [
+          {
+            "node": "Tạo PDF Hóa Đơn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tạo PDF Hóa Đơn": {
+      "main": [
+        [
+          {
+            "node": "Gửi Hóa Đơn + QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gửi Hóa Đơn + QR": {
+      "main": [
+        [
+          {
+            "node": "Báo cáo Telegram1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a3adfbcd-51e5-4a51-9d6b-494bfe4123eb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "dfa6f32f7e29f69da13f212b0e5069899ff013939265af23f1b4897a0412c5a4"
+  },
+  "id": "8gY1u4LUK6tzD7uIWLxkU",
+  "tags": []
+}
